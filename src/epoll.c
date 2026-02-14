@@ -2,6 +2,15 @@
 #include <stdlib.h>
 #include <sys/epoll.h>
 
+int epoll_make(void) {
+  int fd = epoll_create1(0);
+  if (fd == -1) {
+    perror("epoll_create1");
+    exit(EXIT_FAILURE);
+  }
+  return fd;
+}
+
 void epoll_add_read(int efd, int fd) {
   struct epoll_event event = {
       .events = EPOLLIN,
@@ -14,11 +23,4 @@ void epoll_add_read(int efd, int fd) {
   }
 }
 
-int epoll_make(void) {
-  int fd = epoll_create1(0);
-  if (fd == -1) {
-    perror("epoll_create1");
-    exit(EXIT_FAILURE);
-  }
-  return fd;
-}
+// TODO: add functions for add_write and del_{read,write}

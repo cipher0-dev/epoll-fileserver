@@ -34,6 +34,8 @@ struct addrinfo *get_addr_info(const char *host, const char *port) {
   return res;
 }
 
+void free_addr_info(struct addrinfo *res) { freeaddrinfo(res); }
+
 int listen_and_bind(struct addrinfo *rp) {
   int fd =
       socket(rp->ai_family, rp->ai_socktype | SOCK_NONBLOCK, rp->ai_protocol);

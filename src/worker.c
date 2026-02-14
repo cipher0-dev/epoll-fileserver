@@ -52,7 +52,6 @@ void records_init(void) {
 }
 
 void record_init(int fd) {
-  // TODO: if request header size exceeds BUF_SIZE, respond with 431
   void *buf = malloc(BUF_SIZE);
   if (buf == NULL) {
     perror("malloc");
@@ -115,6 +114,7 @@ void handle_event(int epfd, struct epoll_event e) {
 
   // TODO: huge assumption that reads are atomic, what about partial
   // reads?
+  // TODO: if request header size exceeds BUF_SIZE, respond with 431
   int n = read(e.data.fd, records[e.data.fd].buf, BUF_SIZE);
   if (n < 0) {
     // TODO: what if read fails with EAGAIN/EWOULDBLOCK?
@@ -227,7 +227,8 @@ void accept_loop(int epcfd, int epafd) {
 
       epoll_add_read(epcfd, cfd);
 
-      fprintf(stderr, "connection ready to handle!\n");
+      fprintf(stderr, "[%d] connection ready to handle, fd: %d\n", getpid(),
+              cfd);
     }
   }
 }

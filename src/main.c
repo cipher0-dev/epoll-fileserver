@@ -10,10 +10,9 @@ int main(int argc, char *argv[]) {
     return EXIT_FAILURE;
   }
 
-  // TODO: does this need to be free'd when we are done listening?
   struct addrinfo *res = get_addr_info(argv[1], argv[2]);
-
   int epafd = listen_on_addrs(res);
+  free_addr_info(res);
 
   records_init();
 

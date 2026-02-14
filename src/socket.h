@@ -1,5 +1,5 @@
 
 void set_nonblocking(int fd);
 struct addrinfo *get_addr_info(const char *host, const char *port);
-int listen_and_bind(struct addrinfo *rp);
+void free_addr_info(struct addrinfo *res);
 int listen_on_addrs(struct addrinfo *res);
