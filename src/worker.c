@@ -1,3 +1,4 @@
+#define _GNU_SOURCE
 #include <errno.h>
 #include <fcntl.h>
 #include <stdbool.h>
@@ -101,8 +102,7 @@ void terminate_at_newline(char *buf, size_t max_len) {
 
 void handle_event(int epfd, struct epoll_event e) {
   if (!(e.events & EPOLLIN)) {
-    fprintf(stderr, "[%ld] unknown epoll event type: %d\n", pthread_self(),
-            e.events);
+    fprintf(stderr, "[%d] unknown epoll event type: %d\n", gettid(), e.events);
     return;
   }
 
@@ -110,8 +110,8 @@ void handle_event(int epfd, struct epoll_event e) {
     return;
   }
 
-  fprintf(stderr, "[%ld] working on fd: %d, type: %d\n", pthread_self(),
-          e.data.fd, e.events);
+  fprintf(stderr, "[%d] working on fd: %d, type: %d\n", gettid(), e.data.fd,
+          e.events);
 
   // TODO: huge assumption that reads are atomic, what about partial
   // reads?
@@ -122,7 +122,7 @@ void handle_event(int epfd, struct epoll_event e) {
     exit(EXIT_FAILURE);
   }
   if (n == 0) {
-    fprintf(stderr, "[%ld] removing fd: %d\n", pthread_self(), e.data.fd);
+    fprintf(stderr, "[%d] removing fd: %d\n", gettid(), e.data.fd);
     // NOTE: since the fd gets closed, deleting from the epoll fd might not be
     // necessary
     int err = epoll_ctl(epfd, EPOLL_CTL_DEL, e.data.fd, NULL);
@@ -167,7 +167,7 @@ unlock:
 
 void *worker(void *arg) {
   int epfd = (int)(intptr_t)arg;
-  fprintf(stderr, "[%ld] worker started on fd: %d\n", pthread_self(), epfd);
+  fprintf(stderr, "[%d] worker started on fd: %d\n", gettid(), epfd);
 
   struct epoll_event events[IO_EPOLL_EVENTS_SIZE];
   for (;;) {

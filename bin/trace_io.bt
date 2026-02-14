@@ -1,0 +1,64 @@
+#!/usr/bin/env bpftrace
+
+/*
+ * usage: sudo trace_io.bt <pid>
+ *
+ * Tracks total time spent in specific syscalls for main.
+ */
+
+BEGIN
+{
+    if ($1 == 0) {
+        printf("usage: sudo trace_io.bt <pid>\n");
+        exit();
+    }
+    printf("Tracing total syscall time for pid %d ... Hit Ctrl-C to print totals.\n", $1);
+}
+
+/* -------------------- Track entry -------------------- */
+
+tracepoint:syscalls:sys_enter_epoll_wait
+/pid == $1/
+{
+    @start[tid, "wait"] = nsecs;
+}
+tracepoint:syscalls:sys_enter_read
+/pid == $1/
+{
+    @start[tid, "read"] = nsecs;
+}
+tracepoint:syscalls:sys_enter_sendfile64
+/pid == $1/
+{
+    @start[tid, "sendfile"] = nsecs;
+}
+
+/* -------------------- Track exit and accumulate -------------------- */
+
+tracepoint:syscalls:sys_exit_epoll_wait
+/pid == $1/
+{
+    if (@start[tid, "wait"]) {
+        $delta = nsecs - @start[tid, "wait"];
+        @total_time["wait"] += $delta;
+        delete(@start[tid, "wait"]);
+    }
+}
+tracepoint:syscalls:sys_exit_read
+/pid == $1/
+{
+    if (@start[tid, "read"]) {
+        $delta = nsecs - @start[tid, "read"];
+        @total_time["read"] += $delta;
+        delete(@start[tid, "read"]);
+    }
+}
+tracepoint:syscalls:sys_exit_sendfile64
+/pid == $1/
+{
+    if (@start[tid, "sendfile"]) {
+        $delta = nsecs - @start[tid, "sendfile"];
+        @total_time["sendfile"] += $delta;
+        delete(@start[tid, "sendfile"]);
+    }
+}

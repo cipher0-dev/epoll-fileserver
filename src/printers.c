@@ -1,6 +1,7 @@
 #include <netdb.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <unistd.h>
 
 void print_usage(char *cmd) {
   fprintf(stderr, "usage: %s <host> <port>\n", cmd);
@@ -17,10 +18,10 @@ void print_listening(const struct sockaddr *addr, socklen_t addrlen) {
     exit(EXIT_FAILURE);
   }
 
-  const char *fmt = "listening on %s:%s\n";
+  const char *fmt = "[%ld] listening on %s:%s\n";
   if (addrlen == 28) {
     // ipv6 addr needs special formatting cus it is a special boy!
-    fmt = "listening on [%s]:%s\n";
+    fmt = "[%ld] listening on [%s]:%s\n";
   }
-  fprintf(stderr, fmt, host, serv);
+  fprintf(stderr, fmt, getpid(), host, serv);
 }
