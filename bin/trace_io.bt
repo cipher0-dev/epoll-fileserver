@@ -21,16 +21,19 @@ tracepoint:syscalls:sys_enter_epoll_wait
 /pid == $1/
 {
     @start[tid, "wait"] = nsecs;
+    printf("[%d] %s\n", tid, probe);
 }
 tracepoint:syscalls:sys_enter_read
 /pid == $1/
 {
     @start[tid, "read"] = nsecs;
+    printf("[%d] %s\n", tid, probe);
 }
 tracepoint:syscalls:sys_enter_sendfile64
 /pid == $1/
 {
     @start[tid, "sendfile"] = nsecs;
+    printf("[%d] %s\n", tid, probe);
 }
 
 /* -------------------- Track exit and accumulate -------------------- */

@@ -4,12 +4,12 @@ CC_FLAGS=-g -O0 -Wall -Wextra -pedantic
 
 .PHONY: all clean
 
-all: build/printers.o build/epoll.o build/socket.o build/worker.o build/main
+all: build/helpers.o build/epoll.o build/socket.o build/worker.o build/http.o build/record.o build/main
 
 clean:
 	-rm -r build
 
-build/printers.o: src/printers.c
+build/helpers.o: src/helpers.c
 	mkdir -p $(@D)
 	$(CC) -c $(CC_FLAGS) -o $@ $^
 
@@ -25,5 +25,13 @@ build/worker.o: src/worker.c
 	mkdir -p $(@D)
 	$(CC) -c $(CC_FLAGS) -o $@ $^
 
-build/main: build/printers.o build/epoll.o build/socket.o build/worker.o src/main.c
+build/http.o: src/http.c
+	mkdir -p $(@D)
+	$(CC) -c $(CC_FLAGS) -o $@ $^
+
+build/record.o: src/record.c
+	mkdir -p $(@D)
+	$(CC) -c $(CC_FLAGS) -o $@ $^
+
+build/main: build/helpers.o build/epoll.o build/socket.o build/worker.o build/http.o build/record.o src/main.c
 	$(CC) $(CC_FLAGS) -o $@ $^

@@ -3,7 +3,8 @@
 #include <stdlib.h>
 
 #include "./epoll.h"
-#include "./printers.h"
+#include "./helpers.h"
+#include "./socket.h"
 
 void set_nonblocking(int fd) {
   int flags = fcntl(fd, F_GETFL, 0);
